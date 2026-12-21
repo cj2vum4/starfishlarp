@@ -353,6 +353,51 @@ async function launchBrowser() {
   await page.waitForTimeout(200);
   check('成就卡可關閉', await page.locator('.pts-shot.open').count(), 0);
 
+  /* ================= 從 LINE 官方帳號打開（?name=） ================= */
+  console.log('\n=== 從 LINE 打開：?name= 帶入名字 ===');
+  const linePage = await context.newPage();
+  await linePage.goto(url('榮譽牆.html') + '?name=' + encodeURIComponent(' 小 明 '), { waitUntil: 'networkidle' });
+  await linePage.waitForTimeout(700);
+  check('榮譽牆直接選到 LINE 帶來的玩家（忽略空白）', await linePage.inputValue('#playerSelector'), '小明');
+  check('探員檔案顯示這位玩家',
+    (await linePage.locator('#pointsCard .pts-name').textContent()).trim(), '小明');
+  check('對到玩家時不顯示提示', await linePage.locator('#lineNameNote').isHidden());
+  check('「新增玩本記錄」帶著名字過去',
+    await linePage.locator('.add-record-btn').getAttribute('href'),
+    '新增玩本記錄.html?name=' + encodeURIComponent('小 明'));
+
+  await linePage.goto(url('榮譽牆.html') + '?name=' + encodeURIComponent('新朋友'), { waitUntil: 'networkidle' });
+  await linePage.waitForTimeout(700);
+  check('沒記錄的名字：不改選這台裝置記住的人', await linePage.inputValue('#playerSelector'), '');
+  check('沒記錄的名字：顯示去登記的提示',
+    (await linePage.locator('#lineNameNote').isVisible()) &&
+    (await linePage.locator('#lineNameNote').textContent()).includes('新朋友'));
+  check('提示裡的登記連結帶名字',
+    await linePage.locator('#lineNameNote a').getAttribute('href'),
+    '新增玩本記錄.html?name=' + encodeURIComponent('新朋友'));
+
+  await linePage.goto(url('新增玩本記錄.html') + '?name=' + encodeURIComponent('小明'), { waitUntil: 'networkidle' });
+  check('玩本記錄表單帶入名字並鎖定',
+    (await linePage.inputValue('#playerName')) === '小明' &&
+    await linePage.locator('#playerName').evaluate((input) => input.readOnly));
+
+  const surveyUrl = `http://localhost:${PORT}/${encodeURIComponent('問卷')}/${encodeURIComponent('王座.html')}`;
+  const nameBox = linePage.locator('.sv-input[aria-label="Line名稱"]');
+  await linePage.goto(surveyUrl + '?name=' + encodeURIComponent('小明'), { waitUntil: 'domcontentloaded' });
+  await linePage.waitForTimeout(500);
+  check('角色問卷預填 LINE 名字', await nameBox.inputValue(), '小明');
+  check('角色問卷名字可以改', await nameBox.evaluate((input) => !input.readOnly && !input.disabled));
+  check('角色問卷顯示已帶入提示', await linePage.locator('.sv-line-hint').isVisible());
+  await nameBox.fill('小明明');
+  await linePage.goto(surveyUrl + '?name=' + encodeURIComponent('小明'), { waitUntil: 'domcontentloaded' });
+  await linePage.waitForTimeout(500);
+  check('草稿裡自己改過的名字不被蓋掉', await nameBox.inputValue(), '小明明');
+  await linePage.evaluate(() => localStorage.clear());
+  await linePage.goto(surveyUrl, { waitUntil: 'domcontentloaded' });
+  await linePage.waitForTimeout(500);
+  check('沒帶 ?name= 時名字題空白', await nameBox.inputValue(), '');
+  await linePage.close();
+
   /* ================= 劇本頁：心得按讚 ================= */
   console.log('\n=== 劇本頁：心得按讚 ===');
   const scriptPage = await context.newPage();

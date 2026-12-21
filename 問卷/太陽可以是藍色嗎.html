@@ -237,7 +237,7 @@
         script: '太陽可以是藍色嗎',
         submitText: '✨ 送出問卷',
         questions: [
-            {"type": "text", "title": "你在 LINE 的名稱", "label": "Line名稱", "required": true, "placeholder": "請輸入你的 LINE 顯示名稱"},
+            {"type": "text", "lineName": true, "title": "你在 LINE 的名稱", "label": "Line名稱", "required": true, "placeholder": "請輸入你的 LINE 顯示名稱"},
             {"type": "date", "title": "你預約玩本的日期", "label": "預約日期", "required": true},
             {"type": "radio", "title": "性別", "required": true, "options": ["我是男生", "我是女生", "我是男生，想體驗女角", "我是女生，想體驗男角"]},
             {"type": "text", "title": "本次同行玩家中是否有你喜歡的人，她是誰", "label": "同行喜歡的人", "desc": "可以放心和我說～回應只會有我看的到！", "placeholder": "（選填）"},
@@ -296,7 +296,7 @@
         }
     };
     </script>
-    <script src="../survey.js?v=20261021-sheet"></script>
+    <script src="../survey.js?v=20261221-linename"></script>
     <script src="../lightbox.js?v=20261006"></script>
     <script src="../fx3d.js?v=20260714" data-fx="stars" data-tint="#9ec8ff"></script>
 </body>

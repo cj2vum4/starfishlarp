@@ -158,6 +158,18 @@
         #playerSelector {
              cursor: pointer;
         }
+
+        .line-name-note {
+            max-width: 600px;
+            margin: -1rem auto 2rem;
+            padding: 12px 16px;
+            border-radius: 8px;
+            background: #2b2b2b;
+            color: #ddd;
+            text-align: center;
+            line-height: 1.7;
+        }
+        .line-name-note a { color: #ffd479; }
         
         /* --- 全新排行榜樣式 --- */
         .leaderboard-container {
@@ -868,6 +880,7 @@
             </select>
             <input type="text" id="playerSearch" placeholder="搜尋玩家...">
         </div>
+        <p class="line-name-note" id="lineNameNote" hidden></p>
 
         <div class="wall-view-toggle" id="wallViewToggle" role="group" aria-label="劇本牆顯示方式" hidden>
             <button type="button" class="sort-btn active" data-view="collection">收藏冊</button>
@@ -1761,6 +1774,23 @@
             let savedName = '';
             try { savedName = localStorage.getItem('starfishlarp-player-name') || ''; } catch (_) {}
 
+            // 從 LINE 官方帳號打開時，預約系統以 ?name= 帶入綁定在 LINE 上的名字：
+            // 直接顯示這位玩家的檔案（比對時忽略空白與大小寫），「新增玩本記錄」也帶著同一個名字過去。
+            const lineName = (new URLSearchParams(location.search).get('name') || '').trim().slice(0, 30);
+            const lineNameNote = document.getElementById('lineNameNote');
+            let lineNameFound = false;
+            if (lineName) {
+                document.querySelector('.add-record-btn').href =
+                    '新增玩本記錄.html?name=' + encodeURIComponent(lineName);
+            }
+            const normalizePlayerName = (name) => String(name || '').replace(/\s+/g, '').toLowerCase();
+            function findPlayer(name) {
+                if (!name) return '';
+                if (playRecords[name]) return name;
+                const key = normalizePlayerName(name);
+                return Object.keys(playRecords).find((other) => normalizePlayerName(other) === key) || '';
+            }
+
             const loadErrorBox = document.createElement('p');
             loadErrorBox.className = 'load-error';
             loadErrorBox.hidden = true;
@@ -1780,7 +1810,9 @@
                 playRecords = data.playRecords;
                 playerNames = data.playerNames;
                 hasPlayData = true;
-                const current = playerSelector.value || savedName;
+                // LINE 帶來的名字優先；還沒對到（例如還沒登記過）時不改用這台裝置記住的名字，免得顯示成別人
+                const lineMatch = lineName && !lineNameFound ? findPlayer(lineName) : '';
+                const current = lineMatch || playerSelector.value || (lineName ? '' : savedName);
 
                 // C. 填充玩家下拉選單
                 if (playerNames.length > 0) {
@@ -1802,6 +1834,18 @@
 
                 // E3. 記得上次登記的名字，回到榮譽牆直接看到自己的檔案
                 if (current && playRecords[current]) selectPlayer(current, playRecords);
+
+                if (lineName && !lineNameFound) {
+                    lineNameFound = !!lineMatch;
+                    if (lineMatch) {
+                        try { localStorage.setItem('starfishlarp-player-name', lineMatch); } catch (_) { /* 無痕模式 */ }
+                    } else {
+                        const link = '新增玩本記錄.html?name=' + encodeURIComponent(lineName);
+                        lineNameNote.innerHTML = `還沒有「${escapeHtml(lineName)}」的玩本記錄。` +
+                            `玩完記得<a href="${link}">登記一筆</a>；以前用別的名字登記過的話，請從上面選擇或搜尋。`;
+                    }
+                    lineNameNote.hidden = lineNameFound;
+                }
             }
 
             if (window.StarfishPoints) {

@@ -234,7 +234,7 @@
         questions: [
             {"type": "radio", "title": "你的性別", "desc": "是指本次劇本體驗的角色性別呦", "required": true, "options": ["男生", "女生"]},
             {"type": "info", "title": "[女角]別來無恙問卷", "desc": "請依照個人真實經驗或第一直覺回答問題", "showIf": {"title": "你的性別", "in": ["女生"]}},
-            {"type": "text", "title": "你在line的名稱", "desc": "不是line ID唷", "required": true, "showIf": {"title": "你的性別", "in": ["女生"]}},
+            {"type": "text", "lineName": true, "title": "你在line的名稱", "desc": "不是line ID唷", "required": true, "showIf": {"title": "你的性別", "in": ["女生"]}},
             {"type": "date", "title": "你預約玩本的日期", "required": true, "showIf": {"title": "你的性別", "in": ["女生"]}},
             {"type": "text", "title": "本次同行玩家中是否有你喜歡的人，她是誰", "desc": "可以放心和我說~回應只會有我看的到！", "showIf": {"title": "你的性別", "in": ["女生"]}},
             {"type": "radio", "title": "請問你在感情關係裡，會優先選擇愛你的人還是你愛的人？", "desc": "優先優先優先，當下你的感情觀或直覺回答", "required": true, "options": ["愛你的人", "你愛的人"], "showIf": {"title": "你的性別", "in": ["女生"]}},
@@ -245,7 +245,7 @@
             {"type": "radio", "title": "你是否曾經非常在乎前任與他的新歡，甚至知道前任對新歡更好？", "required": true, "options": ["曾經有過，但不太清楚他們相處", "曾經非常在乎，而且的確對方對後面的對象更好", "完全不在乎前任", "沒有前任"], "showIf": {"title": "你的性別", "in": ["女生"]}},
             {"type": "info", "title": "[男角]別來無恙問卷", "desc": "請依照個人真實經驗或第一直覺回答問題", "showIf": {"title": "你的性別", "in": ["男生"]}},
             {"type": "date", "title": "你預約玩本的日期？", "required": true, "showIf": {"title": "你的性別", "in": ["男生"]}},
-            {"type": "text", "title": "你在line的名稱", "desc": "不是line ID唷", "required": true, "showIf": {"title": "你的性別", "in": ["男生"]}},
+            {"type": "text", "lineName": true, "title": "你在line的名稱", "desc": "不是line ID唷", "required": true, "showIf": {"title": "你的性別", "in": ["男生"]}},
             {"type": "text", "title": "本次同行玩家中是否有你喜歡的人，她是誰", "desc": "可以放心和我說~回應只會有我看的到！", "showIf": {"title": "你的性別", "in": ["男生"]}},
             {"type": "radio", "title": "請問你有愛而不得的經驗嗎?", "desc": "就是你喜歡的人不喜歡你的意思啦", "required": true, "options": ["有", "沒有"], "showIf": {"title": "你的性別", "in": ["男生"]}},
             {"type": "radio", "title": "請問你面對愛而不得的人會選擇...", "desc": "就是告白失敗後或是知道對方對你沒意思後，你的反應啦", "required": true, "options": ["默默守護", "果斷放棄"], "showIf": {"title": "你的性別", "in": ["男生"]}},
@@ -264,7 +264,7 @@
         }
     };
     </script>
-    <script src="../survey.js?v=20261021-sheet"></script>
+    <script src="../survey.js?v=20261221-linename"></script>
     <script src="../lightbox.js?v=20261006"></script>
     <script src="../fx3d.js?v=20260714" data-fx="snow" data-tint="#b8bcc4" data-density="0.6"></script>
 </body>

@@ -12,6 +12,8 @@
  *   script: '奉天1928',            // 必須＝scripts.js 的 reviewKey（店家後台依它分本；預約系統只收劇本目錄裡有的）
  *   questions: [
  *     { type: 'text' | 'textarea', title, desc?, required?, placeholder? },
+ *     { type: 'text', title: '你在 LINE 的名稱', lineName: true, required: true },
+ *                                    // lineName：從 LINE 官方帳號打開（預約系統帶 ?name=）時預填綁定的名字，玩家仍可修改
  *     { type: 'radio' | 'checkbox', title, options: [...], other?: true, required? },
  *     { type: 'scale', title, min: 1, max: 5, minLabel, maxLabel, required? },
  *     { type: 'date', title, required? },
@@ -97,6 +99,7 @@
     root.appendChild(done);
 
     restoreDraft();
+    prefillLineName();
     updateVisibility();
     form.addEventListener('input', saveDraft);
     form.addEventListener('change', saveDraft);
@@ -396,6 +399,22 @@
         });
     }
 
+    // 從 LINE 官方帳號打開時，預約系統以 ?name= 帶入綁定在 LINE 上的名字（和玩本記錄同一個），
+    // 填進標了 lineName 的名字題；草稿裡已經有自己打的名字就不蓋掉。可以改，不鎖定。
+    function prefillLineName() {
+        var name = '';
+        try { name = (new URLSearchParams(location.search).get('name') || '').trim().slice(0, 30); } catch (err) { /* 舊瀏覽器 */ }
+        if (!name) return;
+        config.questions.forEach(function (q, i) {
+            if (!q.lineName) return;
+            var input = form.elements['q' + i];
+            if (!input || input.value) return;
+            input.value = name;
+            var hint = el('p', 'sv-desc sv-line-hint', '已帶入你在海星 LINE 的名字，不對的話可以直接改');
+            input.parentNode.insertBefore(hint, input.nextSibling);
+        });
+    }
+
     function clearDraft() {
         try { localStorage.removeItem(draftKey); } catch (err) { /* ignore */ }
     }
@@ -427,6 +446,7 @@
             '.sv-info-title+.sv-desc{color:var(--sv-muted)}',
             'input[type=date].sv-input{min-height:48px}',
             '.sv-desc{margin:-4px 0 12px;color:var(--sv-muted);font-size:.9rem;white-space:pre-line;clear:both}',
+            '.sv-line-hint{margin:8px 0 0;font-size:.85rem}',
             '.sv-input{width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--sv-border);border-radius:10px;',
             'background:var(--sv-field);color:var(--sv-text);font:inherit;font-size:16px;line-height:1.5;resize:vertical}',
             '.sv-input:focus{outline:none;border-color:var(--sv-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--sv-accent) 25%,transparent)}',
