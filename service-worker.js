@@ -1,7 +1,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'starfishlarp';
-const CACHE_VERSION = '20261225-time';
+const CACHE_VERSION = '20261225-price';
 const APP_SHELL_CACHE = `${CACHE_PREFIX}-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${CACHE_VERSION}`;
 const MAX_RUNTIME_ENTRIES = 80;
@@ -17,8 +17,8 @@ const APP_SHELL = [
     './img/logo.webp',
     './honor-form.css?v=20261015-referrer',
     './scripts.js?v=20261225-time',
-    './scripts-data.js?v=20261006-tags',
-    './hero.js?v=20261225-herobg',
+    './scripts-data.js?v=20261225-price',
+    './hero.js?v=20261225-price',
     './vendor/three.min.js',
     './pwa.js?v=20261006-noreload',
     './play-record-config.js?v=20261012-supabase',

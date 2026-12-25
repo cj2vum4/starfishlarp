@@ -10,28 +10,30 @@ function normalizeTypes(types) {
     return FILTER_TYPES.filter(t => (types || []).includes(t));
 }
 
+/* 每人售價（不含場地費），依遊戲時間：4 小時以內 400、5 小時以內 450、超過 5 小時 500。
+   金額必須與 index.html 的 priceFilter／.ftag 一致，tests/price.test.js 會檢查。 */
+function priceOf(hours) {
+    return hours <= 4 ? 400 : hours <= 5 ? 450 : 500;
+}
+
 const scripts = (window.SCRIPTS || []).map(script => Object.assign({}, script, {
     // 篩選專用的標籤清單；script.types 保持原樣供卡片顯示
-    filterTypes: normalizeTypes(script.types)
+    filterTypes: normalizeTypes(script.types),
+    price: priceOf(script.time)
 }));
+
+// index.html 的篩選欄位；瀏覽器還留著舊版 index.html 時可能少一個，讀取時要容許
+const FILTER_IDS = ['playerFilter', 'typeFilter', 'difficultyFilter', 'priceFilter'];
 
     // DOM載入後執行的初始化函式
     document.addEventListener('DOMContentLoaded', () => {
         renderCards();
         // 綁定篩選事件監聽
-        document.getElementById('playerFilter').addEventListener('change', () => {
-            updateAvailableOptions();
-            filterScripts();
+        FILTER_IDS.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('change', filterScripts);
         });
-        document.getElementById('typeFilter').addEventListener('change', () => {
-            updateAvailableOptions();
-            filterScripts();
-        });
-        document.getElementById('difficultyFilter').addEventListener('change', () => {
-            updateAvailableOptions();
-            filterScripts();
-        });
-        
+
         // 綁定搜索事件監聽
         document.getElementById('searchInput').addEventListener('input', () => {
             filterScripts();
@@ -42,147 +44,10 @@ const scripts = (window.SCRIPTS || []).map(script => Object.assign({}, script, {
             sortScripts();
         });
         
-        // 初始化可用選項和篩選
-        updateAvailableOptions();
         filterScripts();
         applyStaggerAnimationWithinTwoSeconds();
     });
     
-    // 更新可用選項的函式
-    function updateAvailableOptions() {
-        const playerFilter = document.getElementById('playerFilter').value;
-        const typeFilter = document.getElementById('typeFilter').value;
-        const difficultyFilter = document.getElementById('difficultyFilter').value;
-        
-        // 根據當前篩選條件找出符合的劇本
-        let filteredScripts = scripts.filter(script => {
-            let match = true;
-            if (playerFilter && script.players != playerFilter) match = false;
-            if (typeFilter && !script.filterTypes.includes(typeFilter)) match = false;
-            if (difficultyFilter && script.difficulty != difficultyFilter) match = false;
-            return match;
-        });
-        
-        // 更新人數選項
-        updatePlayerOptions(filteredScripts, typeFilter, difficultyFilter);
-        
-        // 更新類型選項
-        updateTypeOptions(filteredScripts, playerFilter, difficultyFilter);
-        
-        // 更新難度選項
-        updateDifficultyOptions(filteredScripts, playerFilter, typeFilter);
-        
-        // 更新篩選結果數量
-        updateFilteredCount(filteredScripts.length);
-    }
-    
-    // 更新人數選項
-    function updatePlayerOptions(baseScripts, typeFilter, difficultyFilter) {
-        const playerSelect = document.getElementById('playerFilter');
-        const currentValue = playerSelect.value;
-        
-        // 找出在其他條件下可用的人數
-        let availablePlayers = new Set();
-        scripts.forEach(script => {
-            let match = true;
-            if (typeFilter && !script.filterTypes.includes(typeFilter)) match = false;
-            if (difficultyFilter && script.difficulty != difficultyFilter) match = false;
-            if (match) {
-                availablePlayers.add(script.players);
-            }
-        });
-        
-        // 更新選項
-        const options = playerSelect.querySelectorAll('option');
-        options.forEach(option => {
-            if (option.value === '') return; // 保留"全部人數"選項
-            const playerCount = parseInt(option.value);
-            if (availablePlayers.has(playerCount)) {
-                option.style.display = 'block';
-                option.disabled = false;
-            } else {
-                option.style.display = 'none';
-                option.disabled = true;
-            }
-        });
-        
-        // 如果當前選擇的選項不可用，清空選擇
-        if (currentValue && !availablePlayers.has(parseInt(currentValue))) {
-            playerSelect.value = '';
-        }
-    }
-    
-    // 更新類型選項
-    function updateTypeOptions(baseScripts, playerFilter, difficultyFilter) {
-        const typeSelect = document.getElementById('typeFilter');
-        const currentValue = typeSelect.value;
-        
-        // 找出在其他條件下可用的類型
-        let availableTypes = new Set();
-        scripts.forEach(script => {
-            let match = true;
-            if (playerFilter && script.players != playerFilter) match = false;
-            if (difficultyFilter && script.difficulty != difficultyFilter) match = false;
-            if (match) {
-                script.filterTypes.forEach(type => availableTypes.add(type));
-            }
-        });
-        
-        // 更新選項
-        const options = typeSelect.querySelectorAll('option');
-        options.forEach(option => {
-            if (option.value === '') return; // 保留"全部類型"選項
-            if (availableTypes.has(option.value)) {
-                option.style.display = 'block';
-                option.disabled = false;
-            } else {
-                option.style.display = 'none';
-                option.disabled = true;
-            }
-        });
-        
-        // 如果當前選擇的選項不可用，清空選擇
-        if (currentValue && !availableTypes.has(currentValue)) {
-            typeSelect.value = '';
-        }
-    }
-    
-    // 更新難度選項
-    function updateDifficultyOptions(baseScripts, playerFilter, typeFilter) {
-        const difficultySelect = document.getElementById('difficultyFilter');
-        const currentValue = difficultySelect.value;
-        
-        // 找出在其他條件下可用的難度
-        let availableDifficulties = new Set();
-        scripts.forEach(script => {
-            let match = true;
-            if (playerFilter && script.players != playerFilter) match = false;
-            if (typeFilter && !script.filterTypes.includes(typeFilter)) match = false;
-            if (match) {
-                availableDifficulties.add(script.difficulty);
-            }
-        });
-        
-        // 更新選項
-        const options = difficultySelect.querySelectorAll('option');
-        options.forEach(option => {
-            if (option.value === '') return; // 保留"全部難度"選項
-            const difficulty = parseInt(option.value);
-            if (availableDifficulties.has(difficulty)) {
-                option.style.display = 'block';
-                option.disabled = false;
-            } else {
-                option.style.display = 'none';
-                option.disabled = true;
-            }
-        });
-        
-        // 如果當前選擇的選項不可用，清空選擇
-        if (currentValue && !availableDifficulties.has(parseInt(currentValue))) {
-            difficultySelect.value = '';
-        }
-    }
-
     // 解析 CSS 時間字串為秒數（支援 s / ms）
     function parseCssTimeToSeconds(timeString) {
         if (!timeString) return 0;
@@ -218,11 +83,10 @@ const scripts = (window.SCRIPTS || []).map(script => Object.assign({}, script, {
         });
     }
 
-    // 篩選功能
+    // 篩選功能：所有條件要同時符合；沒有符合的就顯示「找不到」，不會自己清掉條件
     function filterScripts() {
-        const playerFilter = document.getElementById('playerFilter').value;
-        const typeFilter = document.getElementById('typeFilter').value;
-        const difficultyFilter = document.getElementById('difficultyFilter').value;
+        const [playerFilter, typeFilter, difficultyFilter, priceFilter] =
+            FILTER_IDS.map(id => (document.getElementById(id) || {}).value || '');
         const searchQuery = document.getElementById('searchInput').value.toLowerCase();
         
         const scriptCards = document.querySelectorAll('.script-card');
@@ -243,6 +107,9 @@ const scripts = (window.SCRIPTS || []).map(script => Object.assign({}, script, {
                 shouldShow = false;
             }
             if (difficultyFilter && difficulty !== difficultyFilter) {
+                shouldShow = false;
+            }
+            if (priceFilter && card.dataset.price !== priceFilter) {
                 shouldShow = false;
             }
             if (searchQuery && !title.includes(searchQuery)) {
@@ -280,12 +147,12 @@ const scripts = (window.SCRIPTS || []).map(script => Object.assign({}, script, {
 
     // 重置篩選函式
     function resetFilters() {
-        document.getElementById('playerFilter').value = '';
-        document.getElementById('typeFilter').value = '';
-        document.getElementById('difficultyFilter').value = '';
+        FILTER_IDS.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
         document.getElementById('searchInput').value = '';
         document.getElementById('sortFilter').value = 'default';
-        updateAvailableOptions();
         filterScripts();
         sortScripts();
     }
@@ -360,7 +227,7 @@ function renderCards() {
         ];
         const badges = badgeData.map(b => `<span class="info-badge">${b}</span>`).join('');
         const types  = s.types.map(t => `<span class="type-tag">${t}</span>`).join('');
-        return `<article class="script-card" data-id="${s.id}" data-theme="${s.theme}" data-players="${s.players}" data-types="${s.filterTypes.join(',')}" data-difficulty="${s.difficulty}">
+        return `<article class="script-card" data-id="${s.id}" data-theme="${s.theme}" data-players="${s.players}" data-types="${s.filterTypes.join(',')}" data-difficulty="${s.difficulty}" data-price="${s.price}">
             <div class="card-media">
                 ${img
                     ? `<img src="${img}" alt="${s.name}" class="script-image" loading="lazy">`

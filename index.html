@@ -290,6 +290,12 @@
                 <option value="4">4星 - 困難</option>
                 <option value="5">5星 - 極難</option>
             </select>
+            <select id="priceFilter" class="hidden-select" tabindex="-1" aria-hidden="true">
+                <option value="">全部售價</option>
+                <option value="400">400元</option>
+                <option value="450">450元</option>
+                <option value="500">500元</option>
+            </select>
 
             <div class="filter-group">
                 <div class="filter-group-label">👥 遊戲人數</div>
@@ -327,6 +333,16 @@
                     <button class="ftag" data-filter="diff" data-value="3">3星</button>
                     <button class="ftag" data-filter="diff" data-value="4">4星</button>
                     <button class="ftag" data-filter="diff" data-value="5">5星</button>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <div class="filter-group-label">💰 每人售價（不含場地費）</div>
+                <div class="tag-row">
+                    <button class="ftag active" data-filter="price" data-value="">全部</button>
+                    <button class="ftag" data-filter="price" data-value="400">400元</button>
+                    <button class="ftag" data-filter="price" data-value="450">450元</button>
+                    <button class="ftag" data-filter="price" data-value="500">500元</button>
                 </div>
             </div>
 
@@ -370,9 +386,9 @@
     </footer>
 
     <script src="scripts.js?v=20261225-time"></script>
-    <script src="scripts-data.js?v=20261006-tags"></script>
+    <script src="scripts-data.js?v=20261225-price"></script>
     <script src="vendor/three.min.js"></script>
-    <script src="hero.js?v=20261225-herobg"></script>
+    <script src="hero.js?v=20261225-price"></script>
 
     <div class="pwa-toast" id="pwaToast" role="status" aria-live="polite" hidden>
         <span id="pwaToastMessage"></span>

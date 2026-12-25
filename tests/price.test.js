@@ -2,7 +2,7 @@
 
 /**
  * 售價檢查：每個劇本頁的遊戲資訊卡都要有售價，金額要和 scripts.js 的 time 對得上，場地費寫法全站一致；
- * 主持人頁的常見問題寫同一套價格，「立即訂位」一律連到 LINE 官方帳號。
+ * 主持人頁的常見問題寫同一套價格，「立即訂位」一律連到 LINE 官方帳號；首頁的價格篩選用同一套規則。
  *
  * 跑法：node tests/price.test.js
  * 零相依，不需要 npm install。改價時：先改下面的 priceOf／VENUE，再把頁面改到全部通過。
@@ -47,5 +47,18 @@ const booking = [...host.matchAll(/<a href="([^"]+)"[^>]*>立即訂位<\/a>/g)].
 check('主持人資訊.html：「立即訂位」都連到 LINE 官方帳號',
   booking.length > 0 && booking.every(href => href === LINE_OA));
 
-console.log(`  ${failures.length ? '❌' : '✅'} ${window.SCRIPTS.length} 個劇本頁的售價、主持人頁的價格與訂位按鈕（${pass} 項通過${failures.length ? `，${failures.length} 項失敗` : ''}）`);
+// 首頁的價格篩選：規則和上面的 priceOf 相同，按鈕與隱藏選單剛好是實際用到的金額
+const home = new Function('document', 'window',
+  `${fs.readFileSync(path.join(root, 'scripts-data.js'), 'utf8')}; return { priceOf, scripts };`)(document, window);
+check('scripts-data.js：首頁篩選的價格規則和劇本頁一致',
+  [3, 4, 4.5, 5, 5.5, 7].every(h => home.priceOf(h) === priceOf(h)) && home.scripts.every(s => s.price === priceOf(s.time)));
+const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const inUse = [...new Set(window.SCRIPTS.map(s => priceOf(s.time)))].sort().join('／');
+const amounts = found => [...found].map(m => (m[1] === m[2] ? m[1] : '不一致')).join('／');
+check(`index.html：價格篩選的按鈕剛好是 ${inUse}`,
+  amounts(index.matchAll(/data-filter="price" data-value="(\d+)">(\d+)元</g)) === inUse);
+check(`index.html：價格篩選的隱藏選單剛好是 ${inUse}`,
+  amounts(((index.split('id="priceFilter"')[1] || '').split('</select>')[0]).matchAll(/<option value="(\d+)">(\d+)元</g)) === inUse);
+
+console.log(`  ${failures.length ? '❌' : '✅'} ${window.SCRIPTS.length} 個劇本頁的售價、主持人頁的價格與訂位按鈕、首頁價格篩選（${pass} 項通過${failures.length ? `，${failures.length} 項失敗` : ''}）`);
 if (failures.length) process.exit(1);

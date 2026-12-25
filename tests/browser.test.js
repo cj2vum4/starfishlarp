@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * 榮譽牆與玩本記錄表單的前端測試。
+ * 榮譽牆、玩本記錄表單與首頁劇本篩選的前端測試。
  *
  * 跑法：node tests/browser.test.js
  * 需要 playwright（npm i -D playwright）。沒裝就直接跳過，不會讓整套測試失敗。
@@ -829,6 +829,46 @@ async function launchBrowser() {
     await form.locator('#awardCard').isHidden() && (await form.locator('#successNote').textContent()).includes('10 分鐘內入帳'), true);
   await form.close();
   await liveContext.close();
+
+  /* ================= 首頁：劇本篩選 ================= */
+  console.log('\n=== 首頁：劇本篩選 ===');
+  const home = await context.newPage();
+  await home.goto(url('index.html'), { waitUntil: 'load' });
+  const press = (filter, value) =>
+    home.locator(`.ftag[data-filter="${filter}"][data-value="${value}"]`).dispatchEvent('click');
+  const shown = () => home.locator('.script-card:not(.hidden)').count();
+  const lit = () => home.locator('.ftag.active').allTextContents().then((texts) => texts.join('／'));
+  // 應有的本數直接從 scripts.js 的時長算：4 小時以內 400、5 小時以內 450、超過 5 小時 500
+  const data = await home.evaluate(() => window.SCRIPTS.map((s) =>
+    ({ players: s.players, price: s.time <= 4 ? 400 : s.time <= 5 ? 450 : 500 })));
+  const count = (test) => data.filter(test).length;
+
+  check('一開始顯示全部劇本', await shown(), data.length);
+  for (const price of [400, 450, 500]) {
+    await press('price', price);
+    check(`${price} 元：只顯示這個售價的劇本`, await shown(), count((s) => s.price === price));
+  }
+  await press('price', 450);
+  await press('player', 7);
+  check('售價可以和人數一起篩選', await shown(), count((s) => s.price === 450 && s.players === 7));
+
+  // 選到沒有劇本的組合：要顯示「找不到」，不能偷偷清掉條件變成顯示全部
+  const empty = [5, 6, 7, 8, 10].flatMap((players) => [400, 450, 500].map((price) => ({ players, price })))
+    .find((c) => !count((s) => s.players === c.players && s.price === c.price));
+  if (empty) {
+    await press('player', empty.players);
+    await press('price', empty.price);
+    check('沒有符合的組合：不顯示任何劇本', await shown(), 0);
+    check('沒有符合的組合：說明找不到', await home.locator('#noResults').isVisible(), true);
+    check('沒有符合的組合：數字是 0', await home.locator('#filteredCount').textContent(), '0');
+    check('沒有符合的組合：按鈕仍是剛才選的條件', await lit(), `${empty.players}人／全部／全部／${empty.price}元`);
+    await press('player', '');
+    check('放寬人數就看得到劇本', await shown(), count((s) => s.price === empty.price));
+  }
+  await home.locator('.reset-btn').dispatchEvent('click');
+  check('重置篩選：回到全部劇本', await shown(), data.length);
+  check('重置篩選：每一列都回到「全部」', await lit(), '全部／全部／全部／全部');
+  await home.close();
 
   console.log('\n=== JS 執行錯誤 ===');
   const realErrors = errors.filter((message) =>
