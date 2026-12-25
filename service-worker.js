@@ -1,7 +1,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'starfishlarp';
-const CACHE_VERSION = '20261225-herobg';
+const CACHE_VERSION = '20261225-time';
 const APP_SHELL_CACHE = `${CACHE_PREFIX}-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${CACHE_VERSION}`;
 const MAX_RUNTIME_ENTRIES = 80;
@@ -16,7 +16,7 @@ const APP_SHELL = [
     './index.css?v=20261225-herobg',
     './img/logo.webp',
     './honor-form.css?v=20261015-referrer',
-    './scripts.js?v=20261223-yt213833',
+    './scripts.js?v=20261225-time',
     './scripts-data.js?v=20261006-tags',
     './hero.js?v=20261225-herobg',
     './vendor/three.min.js',
