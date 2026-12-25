@@ -31,10 +31,33 @@ const YT_HEADERS = {
     'Cookie': 'CONSENT=YES+1; SOCS=CAI'
 };
 
+// YouTube 偶爾對 GitHub 機房回 503／429（暫時性），等一下重試通常就好
+const RETRY_DELAYS = (process.env.YT_RETRY_DELAYS || '5000,15000,30000').split(',').map(Number);
+const isTransient = status => status === 429 || status >= 500;
+
 async function fetchText(url) {
-    const res = await fetch(url, { headers: YT_HEADERS });
-    if (!res.ok) throw new Error(`HTTP ${res.status}：${url}`);
-    return res.text();
+    for (let attempt = 0; ; attempt++) {
+        let res;
+        try {
+            res = await fetch(url, { headers: YT_HEADERS });
+        } catch (err) {
+            res = null; // 網路斷線也當暫時性錯誤
+            if (attempt >= RETRY_DELAYS.length) {
+                const e = new Error(`連線失敗：${url}（${err.message}）`);
+                e.transient = true;
+                throw e;
+            }
+        }
+        if (res && res.ok) return res.text();
+        if (res && (!isTransient(res.status) || attempt >= RETRY_DELAYS.length)) {
+            const e = new Error(`HTTP ${res.status}：${url}`);
+            e.transient = isTransient(res.status);
+            throw e;
+        }
+        const wait = RETRY_DELAYS[attempt];
+        console.log(`  ${res ? 'HTTP ' + res.status : '連線失敗'}，${wait / 1000} 秒後重試（第 ${attempt + 1} 次）：${url}`);
+        await new Promise(r => setTimeout(r, wait));
+    }
 }
 
 async function resolveChannelId(input) {
@@ -315,6 +338,11 @@ async function main() {
 }
 
 main().catch(err => {
+    // 排程執行碰到 YouTube 暫時性錯誤：只留警告不算失敗（兩小時後下一輪會補上，RSS 看得到最新 15 支）
+    if (err.transient && process.env.GITHUB_EVENT_NAME === 'schedule') {
+        console.log('::warning title=YouTube 暫時連不上::' + err.message + '，這輪略過，下一輪排程會補上');
+        return;
+    }
     console.error('::error::' + err.message);
     process.exit(1);
 });
