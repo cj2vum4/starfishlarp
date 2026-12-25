@@ -30,6 +30,10 @@ echo "▶ 劇本頁預約按鈕"
 node tests/cta.test.js || exit 1
 
 echo
+echo "▶ 劇本頁售價"
+node tests/price.test.js || exit 1
+
+echo
 echo "▶ 角色問卷頁"
 node tests/survey.test.js || exit 1
 

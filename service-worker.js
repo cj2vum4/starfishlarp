@@ -1,7 +1,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'starfishlarp';
-const CACHE_VERSION = '20261223-yt213833';
+const CACHE_VERSION = '20261225-herobg';
 const APP_SHELL_CACHE = `${CACHE_PREFIX}-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}-runtime-${CACHE_VERSION}`;
 const MAX_RUNTIME_ENTRIES = 80;
@@ -13,12 +13,12 @@ const APP_SHELL = [
     './榮譽牆.html',
     './新增玩本記錄.html',
     './manifest.webmanifest',
-    './index.css?v=20261005-logo',
+    './index.css?v=20261225-herobg',
     './img/logo.webp',
     './honor-form.css?v=20261015-referrer',
     './scripts.js?v=20261223-yt213833',
     './scripts-data.js?v=20261006-tags',
-    './hero.js?v=20260702a',
+    './hero.js?v=20261225-herobg',
     './vendor/three.min.js',
     './pwa.js?v=20261006-noreload',
     './play-record-config.js?v=20261012-supabase',

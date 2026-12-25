@@ -259,6 +259,9 @@
             color: #fff;
             font-weight: 600;
         }
+        /* 售價列：金額照原本的資訊列，場地費自成一行 */
+        .price-item { flex-wrap: wrap; }
+        .price-venue { width: 100%; margin-top: 6px; color: rgba(255, 180, 180, 0.8); font-size: 0.88rem; line-height: 1.6; }
 
         /* 星星評分 */
         .stars-rating { display: flex; gap: 4px; }
@@ -515,6 +518,11 @@
                 <div class="info-item">
                     <span class="info-label">👥 遊戲人數</span>
                     <span class="info-value">6人（3男3女，可反串）</span>
+                </div>
+                <div class="info-item price-item">
+                    <span class="info-label">💰 售價</span>
+                    <span class="info-value" data-price="450">每人 NT$450</span>
+                    <span class="price-venue">場地費（每人）：南港 +0 元，台北車站、新竹交大 +50 元</span>
                 </div>
                 <div class="info-item">
                     <span class="info-label">🧠 推理程度</span>

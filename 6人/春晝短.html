@@ -198,6 +198,9 @@
         }
         .info-label { font-weight: 600; color: #f5ecef; }
         .info-value, .gender-icons { font-weight: 500; color: #ffc0cb; }
+        /* 售價列：金額照原本的資訊列，場地費自成一行 */
+        .price-item { flex-wrap: wrap; }
+        .price-venue { width: 100%; margin-top: 6px; color: #f5ecef; font-size: 0.88rem; line-height: 1.6; }
 
         /* --- 星星評分 --- */
         .stars-rating { display: flex; gap: 3px; }
@@ -400,6 +403,11 @@
                         <div class="gender-icon"><span>👨 3男</span></div>
                         <div class="gender-icon"><span>👩 3女</span></div>
                     </div>
+                </div>
+                <div class="info-item price-item">
+                    <span class="info-label">💰 售價</span>
+                    <span class="info-value" data-price="400">每人 NT$400</span>
+                    <span class="price-venue">場地費（每人）：南港 +0 元，台北車站、新竹交大 +50 元</span>
                 </div>
                 <div class="info-item">
                     <span class="info-label">  推理程度</span>

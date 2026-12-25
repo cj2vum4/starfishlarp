@@ -27,7 +27,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="index.css?v=20261005-logo">
+    <link rel="stylesheet" href="index.css?v=20261225-herobg">
     <!-- 保底：就算外部 CSS 被快取成舊版，開場層也絕不裸露 -->
     <style>#intro{display:none}</style>
     <script>
@@ -126,6 +126,13 @@
 
     <!-- hero -->
     <section id="three-hero">
+        <!-- 循環背景（無聲）：先出靜態圖，頁面載完 hero.js 再換成同構圖的影片；省流量或「減少動態」時只留靜態圖 -->
+        <picture class="hero-bg" aria-hidden="true">
+            <source media="(orientation:portrait)" srcset="img/首頁/循環背景-直.webp">
+            <img src="img/首頁/循環背景-橫.webp" alt="" fetchpriority="high" decoding="async">
+        </picture>
+        <video id="hero-video" class="hero-bg" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"
+            data-wide="img/首頁/循環背景-橫.mp4" data-tall="img/首頁/循環背景-直.mp4"></video>
         <canvas id="three-canvas"></canvas>
         <div class="hero-overlay">
             <div class="hero-eyebrow">STARFISH · MURDER MYSTERY</div>
@@ -365,7 +372,7 @@
     <script src="scripts.js?v=20261223-yt213833"></script>
     <script src="scripts-data.js?v=20261006-tags"></script>
     <script src="vendor/three.min.js"></script>
-    <script src="hero.js?v=20260702a"></script>
+    <script src="hero.js?v=20261225-herobg"></script>
 
     <div class="pwa-toast" id="pwaToast" role="status" aria-live="polite" hidden>
         <span id="pwaToastMessage"></span>

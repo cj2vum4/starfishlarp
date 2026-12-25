@@ -62,6 +62,43 @@
     })();
 
     (function () {
+        // 首頁循環背景影片（無聲）：等頁面載完才下載，不拖慢首屏；播不動就停在靜態圖
+        const video = document.getElementById('hero-video');
+        if (!video) return;
+        const net = navigator.connection || {};
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            || net.saveData || /2g$/.test(net.effectiveType || '')) return;
+
+        const portrait = window.matchMedia('(orientation: portrait)');
+        let onScreen = true;
+        // iPhone 低耗電模式會拒絕自動播放，忽略即可（畫面留在靜態圖）
+        const sync = () => {
+            if (onScreen && !document.hidden) { const p = video.play(); if (p) p.catch(() => {}); }
+            else video.pause();
+        };
+        const load = () => {
+            const src = portrait.matches ? video.dataset.tall : video.dataset.wide;
+            if (video.getAttribute('src') === src) return;
+            video.classList.remove('on');
+            video.src = src;
+            sync();
+        };
+        video.addEventListener('playing', () => video.classList.add('on'));
+        const start = () => {
+            load();
+            if (portrait.addEventListener) portrait.addEventListener('change', load);
+            document.addEventListener('visibilitychange', sync);
+            // 捲離首屏就暫停，省電
+            if ('IntersectionObserver' in window) {
+                new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); }).observe(video.parentElement);
+            }
+        };
+        if (document.readyState === 'complete') start();
+        else window.addEventListener('load', start, { once: true });
+    })();
+
+    (function () {
+        // 只留漂浮的金色／暗紅粒子疊在循環背景上
         const canvas = document.getElementById('three-canvas');
         if (!canvas || typeof THREE === 'undefined') return;
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -78,85 +115,6 @@
 
         const camera = new THREE.PerspectiveCamera(52, W / H, 0.1, 100);
         camera.position.set(0, 0, 9);
-
-        // lights
-        scene.add(new THREE.AmbientLight(0x2a1d10, 1.4));
-        const goldLight = new THREE.PointLight(0xc8a056, 90, 40);
-        const crimLight = new THREE.PointLight(0x8b1a1a, 70, 40);
-        scene.add(goldLight, crimLight);
-        const keyLight = new THREE.DirectionalLight(0xffe6b0, 0.5);
-        keyLight.position.set(2, 4, 6); scene.add(keyLight);
-
-        // rounded-rect helper
-        function rr(ctx, x, y, w, h, r) {
-            ctx.beginPath();
-            ctx.moveTo(x + r, y);
-            ctx.arcTo(x + w, y, x + w, y + h, r);
-            ctx.arcTo(x + w, y + h, x, y + h, r);
-            ctx.arcTo(x, y + h, x, y, r);
-            ctx.arcTo(x, y, x + w, y, r);
-            ctx.closePath();
-        }
-        // canvas noir cover texture (avoids CORS from remote posters)
-        function makeCover(title, sub, c1, c2, accent) {
-            const w = 360, h = 540;
-            const cv = document.createElement('canvas');
-            cv.width = w; cv.height = h;
-            const ctx = cv.getContext('2d');
-            const g = ctx.createLinearGradient(0, 0, w, h);
-            g.addColorStop(0, c1); g.addColorStop(1, c2);
-            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-            // vignette
-            const vg = ctx.createRadialGradient(w / 2, h * 0.4, 40, w / 2, h * 0.5, h * 0.75);
-            vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.6)');
-            ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
-            // gold frame
-            ctx.strokeStyle = accent; ctx.lineWidth = 3;
-            rr(ctx, 22, 22, w - 44, h - 44, 14); ctx.stroke();
-            ctx.strokeStyle = 'rgba(236,208,138,.35)'; ctx.lineWidth = 1;
-            rr(ctx, 30, 30, w - 60, h - 60, 10); ctx.stroke();
-            // top ornament
-            ctx.fillStyle = accent;
-            ctx.font = '26px serif'; ctx.textAlign = 'center';
-            ctx.fillText('✦', w / 2, 78);
-            // vertical title
-            ctx.fillStyle = '#f3ead2';
-            ctx.font = 'bold 56px "Noto Serif TC", serif';
-            ctx.textBaseline = 'middle';
-            const chars = title.split('');
-            const startY = h / 2 - (chars.length - 1) * 31;
-            chars.forEach((ch, i) => ctx.fillText(ch, w / 2, startY + i * 62));
-            // subtitle
-            ctx.fillStyle = accent;
-            ctx.font = '18px "Noto Sans TC", sans-serif';
-            ctx.fillText(sub, w / 2, h - 70);
-            // accent line
-            ctx.strokeStyle = accent; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(w / 2 - 34, h - 92); ctx.lineTo(w / 2 + 34, h - 92); ctx.stroke();
-            const tex = new THREE.CanvasTexture(cv);
-            tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-            return tex;
-        }
-
-        const covers = [
-            { t: '龍宴',   s: 'THE FEAST',  c1: '#2a1606', c2: '#0c0703', a: '#d9b063' },
-            { t: '月光',   s: 'MOONLIGHT',  c1: '#0a1830', c2: '#03060f', a: '#9fc4f0' },
-            { t: '瘋兔子', s: 'MAD RABBIT', c1: '#220707', c2: '#0a0302', a: '#c93030' },
-        ];
-        const cards = [];
-        const cardGeo = new THREE.BoxGeometry(2.6, 3.9, 0.1);
-        covers.forEach((cf, i) => {
-            const tex = makeCover(cf.t, cf.s, cf.c1, cf.c2, cf.a);
-            const sideMat = new THREE.MeshStandardMaterial({ color: 0x1a140d, roughness: 0.7, metalness: 0.3 });
-            const faceMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5, metalness: 0.15 });
-            const mats = [sideMat, sideMat, sideMat, sideMat, faceMat, sideMat];
-            const mesh = new THREE.Mesh(cardGeo, mats);
-            const off = i - 1;
-            mesh.position.set(off * 3.05, 0, off === 0 ? 0.6 : -0.4);
-            mesh.rotation.y = -off * 0.42;
-            mesh.userData = { baseX: mesh.position.x, baseY: mesh.position.y, baseRotY: mesh.rotation.y, phase: i * 1.7 };
-            scene.add(mesh); cards.push(mesh);
-        });
 
         // particles
         const pCount = isMobile ? 90 : 220;
@@ -200,16 +158,6 @@
             if (!running) return;
             requestAnimationFrame(animate);
             const t = clock.getElapsedTime();
-            // lights orbit
-            goldLight.position.set(Math.cos(t * 0.5) * 7, Math.sin(t * 0.4) * 4 + 2, 5);
-            crimLight.position.set(Math.cos(t * 0.5 + Math.PI) * 7, Math.sin(t * 0.45) * 4 - 1, 4);
-            // cards float
-            cards.forEach(m => {
-                const d = m.userData;
-                m.position.y = d.baseY + Math.sin(t * 0.7 + d.phase) * 0.18;
-                m.rotation.x = Math.sin(t * 0.5 + d.phase) * 0.05;
-                m.rotation.y = d.baseRotY + Math.sin(t * 0.4 + d.phase) * 0.08 + cx * 0.18;
-            });
             // particles rise
             const p = pGeo.attributes.position.array;
             for (let i = 0; i < pCount; i++) {
