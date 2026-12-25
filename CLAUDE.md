@@ -75,7 +75,8 @@
      - 金額寫成 `<span class="info-value" data-price="450">每人 NT$450</span>`，下一行固定寫
        `場地費（每人）：南港 +0 元，台北車站、新竹交大 +50 元`；字色用該頁自己的標籤色，深色底才看得清楚
      - `tests/price.test.js` 會檢查每頁的金額與場地費。改價時先改測試裡的 `priceOf`／`VENUE`，
-       再改 57 頁與 `主持人資訊.html` 的常見問題。頁面寫的遊戲時間要和 `scripts.js` 的 `time` 一致，否則售價會跟著錯
+       再改 57 頁與 `主持人資訊.html` 的常見問題；
+       LINE 預約系統的邀請訊息與確認成團表單用同一套規則（`starfish-booking-system` 的 `web/liff/index.html`：`quote()` 與 `VENUE_INFO` 的 `fee`），也要一起改。頁面寫的遊戲時間要和 `scripts.js` 的 `time` 一致，否則售價會跟著錯
    - **角色介紹卡**：每個角色含 emoji（或頭像）、姓名/身份、性別年齡、一句描述
    - **故事背景卡**（`.card.description`，跨 2 欄）
    - **劇本介紹卡**（`.card.description`，跨 2 欄）
